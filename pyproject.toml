@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hpc-portability"
+version = "0.1.0"
+description = "Inspect scientific computing environments, validate numerical outputs and analyze scaling"
+requires-python = ">=3.10"
+authors = [{name = "Himanshu Singh"}]
+dependencies = ["numpy>=1.24"]
+readme = "README.md"
+
+[project.scripts]
+hpc-inspect = "hpc_portability.cli:inspect"
+hpc-device = "hpc_portability.cli:device"
+hpc-backend = "hpc_portability.cli:backend"
+hpc-preflight = "hpc_portability.cli:preflight"
+hpc-validate = "hpc_portability.cli:validate"
+hpc-scaling = "hpc_portability.cli:scaling"
+
+[tool.setuptools.packages.find]
+where = ["src"]

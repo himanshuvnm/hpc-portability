@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 158" role="img" aria-label="Three checks for a scientific port">
+<rect width="1000" height="158" rx="14" fill="#070f20"/>
+<path stroke="#344763" d="M325 25v108 M662 25v108"/>
+<g font-family="monospace" font-size="15" letter-spacing="2"><text x="28" y="39" fill="#68e8df">01 / EXECUTION</text><text x="352" y="39" fill="#b199ff">02 / AGREEMENT</text><text x="690" y="39" fill="#64acff">03 / ACCURACY</text></g>
+<g font-family="sans-serif" fill="#f4f8ff" font-weight="bold" font-size="23"><text x="28" y="81">Which device ran?</text><text x="352" y="81">Do the fields agree?</text><text x="690" y="81">Is the solution right?</text></g>
+<g font-family="sans-serif" fill="#adbed4" font-size="17"><text x="28" y="119">Check a local matrix product</text><text x="352" y="119">Compare corresponding entries</text><text x="690" y="119">Test against the exact solution</text></g></svg>
