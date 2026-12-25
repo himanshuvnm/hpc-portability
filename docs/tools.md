@@ -2,9 +2,40 @@
 
 [Setup](../GETTING_STARTED.md) · [Source](../src/hpc_portability/) · [References](references.md) · [Tests](../tests/) · [CPU and MPS comparison](../validation/heat-audit.md)
 
-The package exposes six commands and six Python functions. Install from the repository root with `python -m pip install .`. NumPy is the core dependency. Install a suitable PyTorch build for accelerator discovery, backend checks or the optional heat comparison.
+The package exposes six core commands, six public Python functions and three reporting commands. Install from the repository root with `python -m pip install .`. NumPy is the core dependency. Install a suitable PyTorch build for accelerator discovery, backend checks or the optional heat comparison.
+
+## hpc-audit
+
+```bash
+trial=$(mktemp -d)
+hpc-audit --device cpu --directory "$trial" --min-bytes 1048576 --output "$trial/source.json"
+```
+
+Use a fresh output name on each system. The default device is `auto`. Select `cpu` for NumPy or an explicit accelerator such as `mps` for PyTorch. The directory defaults to the current directory and the minimum free space defaults to zero. Use the intended job filesystem and a realistic threshold. The probe writes a temporary file there. The snapshot is saved separately at the requested output path.
+
+The [solver](../src/hpc_portability/heat.py) runs 164 float32 steps on 64 cells. The maximum absolute error against the [discrete sine mode](21.md) must be at most 1e-5. The continuous error is informational. A pass also requires the matrix product, temporary write and capacity check. No collective runs. Backend availability is advisory. The audit does not trace kernel placement or disable framework fallback.
+
+## hpc-diff
+
+```bash
+hpc-diff source.json target.json --output changes.json
+```
+
+Supply two saved audit files in source-to-target order. The comparison includes software versions, device and backend inventory, scheduler hints, execution choices, capacity thresholds and check outcomes. Timestamps, raw free bytes and numerical error magnitudes are excluded from the change list. Inspect the individual reports for those values. Exit 0 means the comparison completed. Review both pass flags even when the change list is empty. For field comparisons use [hpc-validate](#hpc-validate).
+
+## hpc-report
+
+```bash
+hpc-report source.json --output report.html
+```
+
+Open the HTML locally. It contains no external resources. A dash denotes an unavailable value. Review platform details, build versions, timestamps and disk capacity before sharing. The report records no usernames, job IDs or filesystem paths by design.
+
+All three tools write to standard output when `--output` is omitted and refuse to overwrite files. The audit returns 1 for a completed failed check and still records the result. Handled input or execution errors return 2 with a diagnostic on stderr. The two readers expect `hpc-portability/audit-1` JSON from this toolkit.
 
 ## Command behavior
+
+The table below applies to the six core commands.
 
 | Exit | Meaning | Where to look |
 |---:|---|---|

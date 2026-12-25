@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HPC Portability · Local audit</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:960px;padding:4vw;background:#f4f6fa;
+font:16px/1.5 system-ui,sans-serif;color:#152744}header{background:#11233e;color:white;
+padding:30px;border-radius:14px}small{color:#82e2d1;letter-spacing:.16em;font-weight:700}
+h1{font:normal clamp(29px,5vw,44px) Georgia,serif;margin:18px 0 10px}
+aside,main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+aside{grid-template-columns:repeat(4,minmax(0,1fr))}div,section{border:1px solid #dae2ec;
+background:white;padding:18px;border-radius:12px;break-inside:avoid}
+div,p,footer{color:#485b72;font-size:14px}b{display:block;color:#007265;font-size:21px}
+h2{font-size:17px;margin:0 0 10px}table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-top:1px solid #e6ebf2;padding:7px 0;overflow-wrap:anywhere}
+th{font-weight:400;text-align:left}td{text-align:right;font-family:monospace}
+footer{margin:20px 0}@media(max-width:700px){main{display:block}section{margin-bottom:12px}
+aside{grid-template-columns:1fr 1fr}}@media print{header,small{color:#11233e}}
+</style><body>
+<header><small>HPC PORTABILITY &nbsp; / &nbsp; LOCAL AUDIT</small>
+<h1>Local checks passed</h1>Darwin · arm64 · mps</header>
+<aside><div>Temporary write<b>Pass</b></div><div>Free space<b>Pass</b></div><div>Matrix product<b>Pass</b></div><div>Heat equation<b>Pass</b></div></aside><main><section><h2>01 &nbsp; Environment</h2><table><tr><th>Operating system</th><td>Darwin</td></tr><tr><th>Architecture</th><td>arm64</td></tr><tr><th>Python</th><td>3.12.13</td></tr><tr><th>NumPy</th><td>2.5.5</td></tr><tr><th>PyTorch</th><td>2.16.0</td></tr><tr><th>HIP</th><td>—</td></tr><tr><th>MPS built</th><td>True</td></tr><tr><th>Scheduler hints</th><td>None detected</td></tr></table></section><section><h2>02 &nbsp; Execution</h2><table><tr><th>Visible devices</th><td>cpu, mps</td></tr><tr><th>Selected</th><td>mps</td></tr><tr><th>Engine</th><td>torch</td></tr><tr><th>Build backends</th><td>gloo</td></tr><tr><th>Suggested backend</th><td>—</td></tr><tr><th>Collective</th><td>Untested</td></tr><tr><th>Free space</th><td>Withheld</td></tr><tr><th>Required</th><td>0 bytes</td></tr></table></section></main><section><h2>03 &nbsp; Numerical verification</h2><table><tr><th>Discrete mode · max absolute error</th><td>8.4539e-08</td></tr><tr><th>Absolute tolerance · zero relative tolerance</th><td>1.0000e-05</td></tr><tr><th>Continuous solution · max absolute error</th><td>1.0664e-04</td></tr></table></section>
+<p>Periodic heat equation · 64 cells · 164 steps · float32 · final time 0.01.
+The discrete mode sets the pass criterion. The continuous error also includes discretization.</p>
+<footer><strong>Apple Silicon example · scope</strong><br>Timestamp and available disk space omitted. The minimum free-space threshold was zero. Compare application outputs at a justified tolerance before migration. Test collectives separately for distributed jobs.
+This run measures neither speedup nor cluster readiness. Free space may exceed your quota.</footer>
+</body></html>

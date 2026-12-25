@@ -1,6 +1,6 @@
 # Comparing a heat solve across devices
 
-[Solver](../examples/heat.py) · [Driver](../scripts/verify_heat.py) · [Discrete solution](../docs/21.md) · [Linux CPU report](heat-linux-cpu.json)
+[Solver](../src/hpc_portability/heat.py) · [Driver](../scripts/verify_heat.py) · [Discrete solution](../docs/21.md) · [Linux CPU report](heat-linux-cpu.json)
 
 Each grid uses the same sine initial condition and final time 0.01. NumPy computes the float64 recurrence and the closed-form discrete amplitude. PyTorch executes the recurrence in float32 on CPU and, when requested and available, MPS. The driver checks the output dtype, finite values and pointwise errors. Grid size changes the step count.
 

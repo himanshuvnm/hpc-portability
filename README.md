@@ -4,9 +4,9 @@
 
 **[Himanshu Singh](https://himanshuvnm.github.io/)** · Python 3.10+ · NumPy core · Optional PyTorch
 
-[Quick start](#quick-start) · [Software](docs/tools.md) · [Scientific validation](#scientific-validation) · [Scaling](#scaling) · [Handbook](#technical-handbook) · [Glossary](TERMINOLOGY.md)
+[Quick start](#quick-start) · [Software](#software-toolkit) · [Scientific validation](#scientific-validation) · [Scaling](#scaling) · [Handbook](#technical-handbook) · [Glossary](TERMINOLOGY.md)
 
-**When a scientific workload moves to another system, how do you know the results still hold?** This repository provides six Python commands for inspecting the execution environment, comparing numerical fields and analyzing scaling. The accompanying handbook covers the hardware, software and mathematics behind those checks.
+**When a scientific workload moves to another system, how do you know the results still hold?** This repository provides six core commands and three reporting tools for inspecting the execution environment, comparing numerical fields and analyzing scaling. The accompanying handbook covers the hardware, software and mathematics behind those checks.
 
 A small example shows why the distinction matters. On a 128-cell grid, NumPy and PyTorch on CPU produced identical temperature fields. Both differed from the analytical solution by about $2.66 \times 10^{-5}$ at the worst grid point. Agreement between two implementations answered only part of the question.
 
@@ -36,6 +36,29 @@ hpc-validate "$trial/ref.npy" "$trial/test.npy" --atol 1e-5 --rtol 1e-5
 Look for `"ok": true`, then inspect `max_abs` and `worst_index`. The tolerances apply to this example. For a device comparison, hold precision fixed and [change the execution engine](GETTING_STARTED.md). For an application of your own, choose tolerances from the required scientific accuracy before inspecting the candidate.
 
 ## Software toolkit
+
+### Audit and reporting
+
+Capture a snapshot on each system before comparing an application. The HTML report opens offline.
+
+```bash
+trial=$(mktemp -d)
+hpc-audit --device cpu --directory "$trial" --output "$trial/cpu.json"
+hpc-report "$trial/cpu.json" --output "$trial/report.html"
+echo "$trial/report.html"
+```
+
+| Command | Purpose | Implementation |
+|---|---|---|
+| [`hpc-audit`](docs/tools.md#hpc-audit) | Record inventory, local probes and a 64-cell heat solve. | [capture](src/hpc_portability/audit.py) |
+| [`hpc-diff`](docs/tools.md#hpc-diff) | Flag changes between two saved environments. | [differences](src/hpc_portability/audit.py) |
+| [`hpc-report`](docs/tools.md#hpc-report) | Turn a saved audit into standalone HTML. | [render](src/hpc_portability/report.py) |
+
+**[Apple Silicon sample report](validation/apple-mps-audit.html)** · Download the HTML and open it locally. On a 64-cell heat problem, the NumPy CPU and PyTorch MPS audits each recorded zero tolerance violations and a maximum absolute error of `8.45e-8` against the discrete solution. For a direct comparison using PyTorch on both devices, see the [three-grid study](validation/heat-audit.md#apple-silicon).
+
+A passing audit covers one local process. Verify scientific fields with `hpc-validate` and test communication separately.
+
+### Six core commands
 
 ![Inspect the environment, check the execution path and evaluate results using six commands](figures/software_architecture.svg)
 
@@ -98,7 +121,7 @@ These are possible configurations. Inspect the installed build and verify the ac
 
 ## Scientific validation
 
-The [reference solver](examples/heat.py) advances the heat equation on a periodic unit interval. With initial data $u(x,0)=\sin(2\pi x)$, the exact solution is
+The [reference solver](src/hpc_portability/heat.py) advances the heat equation on a periodic unit interval. With initial data $u(x,0)=\sin(2\pi x)$, the exact solution is
 
 $$
 u_t=u_{xx}, \qquad u(x,t)=e^{-4\pi^2 t}\sin(2\pi x).

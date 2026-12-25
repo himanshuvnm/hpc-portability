@@ -12,6 +12,9 @@ dependencies = ["numpy>=1.24"]
 readme = "README.md"
 
 [project.scripts]
+hpc-audit = "hpc_portability.audit:audit"
+hpc-diff = "hpc_portability.audit:diff"
+hpc-report = "hpc_portability.audit:report"
 hpc-inspect = "hpc_portability.cli:inspect"
 hpc-device = "hpc_portability.cli:device"
 hpc-backend = "hpc_portability.cli:backend"
