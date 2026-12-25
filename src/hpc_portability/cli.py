@@ -5,6 +5,14 @@ import numpy as np
 from . import runtime, metrics
 
 
+def _field(path):
+    data = np.load(path, allow_pickle=False)
+    if not isinstance(data, np.ndarray):
+        data.close()
+        raise ValueError("Expected a single .npy array, not a .npz archive")
+    return data
+
+
 def _run(command):
     p = argparse.ArgumentParser(prog="hpc-" + command)
     if command in ("device", "backend", "preflight"):
@@ -54,21 +62,26 @@ def _run(command):
                 result.update(backend=runtime.select_backend(selected, info=info))
         elif command == "validate":
             result = metrics.compare(
-                np.load(a.reference, allow_pickle=False),
-                np.load(a.candidate, allow_pickle=False),
+                _field(a.reference),
+                _field(a.candidate),
                 atol=a.atol,
                 rtol=a.rtol,
             )
         else:
-            with open(a.csv, newline="", encoding="utf8") as f:
+            with open(a.csv, newline="", encoding="utf-8-sig") as f:
                 rows = csv.DictReader(f, strict=True)
                 if rows.fieldnames != ["workers", "seconds"]:
                     raise ValueError("Expected CSV header workers,seconds")
                 pairs = []
                 for r in rows:
-                    if None in r:
-                        raise ValueError("Unexpected CSV column")
-                    pairs.append((int(r["workers"]), float(r["seconds"])))
+                    try:
+                        if None in r:
+                            raise ValueError("Unexpected extra column")
+                        pairs.append((int(r["workers"]), float(r["seconds"])))
+                    except (ValueError, TypeError) as exc:
+                        raise ValueError(
+                            f"Invalid timing row at line {rows.line_num}"
+                        ) from exc
                 result = dict(mode=a.mode, rows=metrics.scaling_table(pairs, a.mode))
         print(json.dumps(result, indent=2, allow_nan=False))
         return 0 if result.get("ok", True) else 1

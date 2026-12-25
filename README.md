@@ -245,10 +245,11 @@ The [portability map](PORTABILITY_MAP.md) connects 25 short technical notes. Exp
 
 | Area | Evidence |
 |---|---|
-| Linux CPU | 17 local tests, including numerical convergence and validation failure cases |
-| PyTorch CPU | Single-process 128-cell comparison with NumPy in float64 |
+| Linux CPU | [CPU tests](tests/test_audit.py), including convergence, tolerance failures and command reports |
+| PyTorch CPU | 128-cell float64 comparison and [three-grid float32 verification](validation/heat-audit.md) |
 | Distributed execution | Gloo build detected. A local networking restriction blocked the two-worker test. |
-| Accelerators | Selection logic exercised with synthetic visibility records. Physical CUDA, ROCm, XPU and MPS runs remain unverified. |
+| Apple Silicon | [CPU and MPS heat comparison](validation/heat-audit.md#apple-silicon) · zero maximum absolute difference on all three float32 grids |
+| Other accelerators | CUDA, ROCm and XPU hardware runs remain unverified. |
 | Schedulers | CPU templates for Slurm and PBS. No live allocation tested. |
 
 Run the tests and rebuild the two numerical figures from the repository root. The generated SVG files are already included. Matplotlib is needed only for regeneration.

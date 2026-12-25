@@ -22,4 +22,4 @@ done
 
 - The [tests](../tests/test_portability.py) use a discrete-mode maximum error below 1e-11 and successive continuous-error ratios within 0.05 of four on these grids.
 - Gloo was reported available. Two local workers encountered an operating-system permission error creating the Gloo TCP transport. Successful multi-process execution remains unverified.
-- No accelerator or production cluster results are claimed. The timing CSV files are synthetic.
+- See the separate [Apple Silicon comparison](heat-audit.md#apple-silicon) for single-process MPS results. Cluster runs remain unverified. The timing CSV files are synthetic.

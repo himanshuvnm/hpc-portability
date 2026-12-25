@@ -20,12 +20,15 @@ def inspect_system():
     torch = _torch()
     devices = ["cpu"]
     backends = []
+    mps_built = None
     if torch is not None:
         for kind in ("cuda", "xpu"):
             api = getattr(torch, kind, None)
             if api and api.is_available():
                 devices.extend(f"{kind}:{i}" for i in range(api.device_count()))
-        if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+        mps = getattr(torch.backends, "mps", None)
+        mps_built = bool(mps and mps.is_built())
+        if mps_built and mps.is_available():
             devices.append("mps")
         dist = getattr(torch, "distributed", None)
         if dist and dist.is_available():
@@ -41,6 +44,7 @@ def inspect_system():
         numpy=np.__version__,
         torch=str(torch.__version__) if torch else None,
         hip=getattr(torch.version, "hip", None) if torch else None,
+        mps_built=mps_built,
         devices=devices,
         backends=backends,
         schedulers=[
@@ -53,9 +57,27 @@ def inspect_system():
 
 def select_device(request="auto", *, local_rank=None, info=None):
     """Select by visible ordinal. Never wrap an invalid rank."""
-    devices = (info or inspect_system())["devices"]
+    if local_rank is not None and (type(local_rank) is not int or local_rank < 0):
+        raise ValueError("Local rank must be a nonnegative integer")
+    if info is None:
+        info = inspect_system()
+    devices = info.get("devices")
+    if (
+        not isinstance(devices, (list, tuple))
+        or not devices
+        or not all(isinstance(d, str) for d in devices)
+    ):
+        raise ValueError("Expected a nonempty device list")
+
     if request == "auto":
-        request = next((d.split(":")[0] for d in devices if d != "cpu"), "cpu")
+        request = next(
+            (
+                k
+                for k in ("cuda", "xpu", "mps")
+                if any(d.split(":")[0] == k for d in devices)
+            ),
+            "cpu",
+        )
     if request in ("cuda", "xpu"):
         request = f"{request}:{0 if local_rank is None else local_rank}"
     if request not in devices:
@@ -65,10 +87,11 @@ def select_device(request="auto", *, local_rank=None, info=None):
 
 def select_backend(device, *, info=None):
     """Recommend a compiled PyTorch backend for the selected device family."""
-    info = info or inspect_system()
+    if info is None:
+        info = inspect_system()
     kind = select_device(device, info=info).split(":")[0]
     name = {"cuda": "nccl", "cpu": "gloo", "xpu": "xccl"}.get(kind)
-    if name not in info["backends"]:
+    if name is None or name not in info.get("backends", []):
         raise ValueError(f"No recommended PyTorch backend available for {kind}")
     return name
 
@@ -80,8 +103,10 @@ def preflight(
     info = inspect_system()
     device = select_device(request, local_rank=local_rank, info=info)
     backend = select_backend(device, info=info) if distributed else None
-    if min_bytes < 0:
-        raise ValueError("Minimum bytes must be nonnegative")
+    if type(min_bytes) is not int or min_bytes < 0:
+        raise ValueError("Minimum bytes must be a nonnegative integer")
+    if not Path(directory).is_dir():
+        raise ValueError("Preflight needs an existing output directory")
     with tempfile.NamedTemporaryFile(dir=Path(directory)) as probe:
         probe.write(b"ok")
         probe.flush()
@@ -99,6 +124,9 @@ def preflight(
         device=device,
         backend=backend,
         write=True,
+        capacity_ok=free >= min_bytes,
+        collective_tested=False,
+        engine="numpy" if device == "cpu" else "torch",
         free_bytes=free,
         min_bytes=min_bytes,
         matmul=passed,

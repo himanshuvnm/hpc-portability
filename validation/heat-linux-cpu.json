@@ -1,0 +1,109 @@
+{
+  "environment": {
+    "os": "Linux",
+    "arch": "x86_64",
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "torch": "2.16.0+cpu",
+    "hip": null,
+    "mps_built": false,
+    "devices": [
+      "cpu"
+    ],
+    "backends": [
+      "gloo"
+    ],
+    "schedulers": []
+  },
+  "target": "cpu",
+  "precision": "float32",
+  "time": 0.01,
+  "mps_fallback": null,
+  "trials": [
+    {
+      "cells": 64,
+      "steps": 164,
+      "numpy64_discrete_max_abs": 3.4416913763379853e-15,
+      "cpu": {
+        "discrete": {
+          "shape": [
+            64
+          ],
+          "atol": 1e-05,
+          "rtol": 0.0,
+          "reference_dtype": "float64",
+          "candidate_dtype": "float32",
+          "reference_nonfinite": 0,
+          "candidate_nonfinite": 0,
+          "ok": true,
+          "mismatches": 0,
+          "max_abs": 8.453933897367705e-08,
+          "worst_index": [
+            17
+          ],
+          "rmse": 3.149289233075352e-08,
+          "relative_l2": 6.610721059167457e-08,
+          "first_failed_index": null
+        },
+        "continuous_max_abs": 0.0001066411499516251
+      }
+    },
+    {
+      "cells": 128,
+      "steps": 656,
+      "numpy64_discrete_max_abs": 1.7208456881689926e-14,
+      "cpu": {
+        "discrete": {
+          "shape": [
+            128
+          ],
+          "atol": 1e-05,
+          "rtol": 0.0,
+          "reference_dtype": "float64",
+          "candidate_dtype": "float32",
+          "reference_nonfinite": 0,
+          "candidate_nonfinite": 0,
+          "ok": true,
+          "mismatches": 0,
+          "max_abs": 2.857658124577611e-07,
+          "worst_index": [
+            30
+          ],
+          "rmse": 1.0761231124796117e-07,
+          "relative_l2": 2.2586384240548581e-07,
+          "first_failed_index": null
+        },
+        "continuous_max_abs": 2.635369343917393e-05
+      }
+    },
+    {
+      "cells": 256,
+      "steps": 2622,
+      "numpy64_discrete_max_abs": 1.4210854715202004e-14,
+      "cpu": {
+        "discrete": {
+          "shape": [
+            256
+          ],
+          "atol": 1e-05,
+          "rtol": 0.0,
+          "reference_dtype": "float64",
+          "candidate_dtype": "float32",
+          "reference_nonfinite": 0,
+          "candidate_nonfinite": 0,
+          "ok": true,
+          "mismatches": 0,
+          "max_abs": 5.8374607309064075e-06,
+          "worst_index": [
+            38
+          ],
+          "rmse": 4.185441627533436e-06,
+          "relative_l2": 8.784421723253122e-06,
+          "first_failed_index": null
+        },
+        "continuous_max_abs": 1.925976608863067e-06
+      }
+    }
+  ],
+  "status": "pass"
+}
