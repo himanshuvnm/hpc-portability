@@ -151,7 +151,7 @@ Doubling the cell count reduces the continuous error by approximately four. Here
 For reference field $a$ and candidate $b$, the validator requires every corresponding pair to satisfy
 
 $$
-|b_i-a_i| \leq \tau_{\mathrm{abs}} + \tau_{\mathrm{rel}} |a_i|.
+|b_i-a_i| \leq \tau_{\text{abs}} + \tau_{\mathrm{rel}} |a_i|.
 $$
 
 The absolute term controls the comparison near zero. Swapping the inputs changes the relative scale. The report also includes the relative error $\lVert b-a\rVert_2/\lVert a\rVert_2$ whenever the reference norm is positive. For an all-zero reference this entry is null.
