@@ -37,45 +37,44 @@ Look for `"ok": true`, then inspect `max_abs` and `worst_index`. The tolerances 
 
 ## Software toolkit
 
-### Audit and reporting
+[Run an audit](#run-a-local-audit) · [All nine commands](#command-directory) · [Python API](#python-api) · [Source code](src/hpc_portability/) · [Tests](tests/)
 
-Capture a snapshot on each system before comparing an application. The HTML report opens offline.
+[![Apple Silicon MPS heat equation audit. All 64 cells passed. Maximum absolute error against the discrete solution was 8.45e-8.](figures/toolkit_audit.svg)](validation/apple-mps-audit.html)
+
+**[Apple Silicon report](validation/apple-mps-audit.html)** · Download the HTML to view it offline. The MPS run passed the absolute tolerance of `1e-5` against the discrete solution. The [three-grid study](validation/heat-audit.md#apple-silicon) compares CPU and MPS fields directly.
+
+### Run a local audit
+
+After [installation](#quick-start), run the CPU example below. Open the printed path in your browser.
 
 ```bash
 trial=$(mktemp -d)
-hpc-audit --device cpu --directory "$trial" --output "$trial/cpu.json"
-hpc-report "$trial/cpu.json" --output "$trial/report.html"
+hpc-audit --device cpu --directory "$trial" --output "$trial/audit.json" &&
+hpc-report "$trial/audit.json" --output "$trial/report.html" &&
 echo "$trial/report.html"
 ```
 
-| Command | Purpose | Implementation |
+For Apple Silicon with PyTorch, change `--device cpu` to `--device mps`. The audit checks one process. Distributed communication requires a separate [collective test](docs/14.md).
+
+### Command directory
+
+Select a command for examples or a function for its implementation.
+
+| Command | What it does | Python source |
 |---|---|---|
-| [`hpc-audit`](docs/tools.md#hpc-audit) | Record inventory, local probes and a 64-cell heat solve. | [capture](src/hpc_portability/audit.py) |
-| [`hpc-diff`](docs/tools.md#hpc-diff) | Flag changes between two saved environments. | [differences](src/hpc_portability/audit.py) |
-| [`hpc-report`](docs/tools.md#hpc-report) | Turn a saved audit into standalone HTML. | [render](src/hpc_portability/report.py) |
+| [`hpc-audit`](docs/tools.md#hpc-audit) | Run local checks and save a JSON snapshot. | [`capture()`](src/hpc_portability/audit.py#L18) |
+| [`hpc-diff`](docs/tools.md#hpc-diff) | Compare devices, software and check results. | [`differences()`](src/hpc_portability/audit.py#L57) |
+| [`hpc-report`](docs/tools.md#hpc-report) | Turn one snapshot into an offline HTML report. | [`render()`](src/hpc_portability/report.py#L17) |
+| [`hpc-inspect`](docs/tools.md#hpc-inspect) | List visible devices, versions and scheduler hints. | [`inspect_system()`](src/hpc_portability/runtime.py#L18) |
+| [`hpc-device`](docs/tools.md#hpc-device) | Select a device by name or local rank. | [`select_device()`](src/hpc_portability/runtime.py#L58) |
+| [`hpc-backend`](docs/tools.md#hpc-backend) | Check PyTorch communication backend support. | [`select_backend()`](src/hpc_portability/runtime.py#L88) |
+| [`hpc-preflight`](docs/tools.md#hpc-preflight) | Test matrix multiplication, file writes and free space. | [`preflight()`](src/hpc_portability/runtime.py#L99) |
+| [`hpc-validate`](docs/tools.md#hpc-validate) | Compare two fields against specified tolerances. | [`compare()`](src/hpc_portability/metrics.py#L9) |
+| [`hpc-scaling`](docs/tools.md#hpc-scaling) | Compute scaling efficiency from median times. | [`scaling_table()`](src/hpc_portability/metrics.py#L70) |
 
-**[Apple Silicon sample report](validation/apple-mps-audit.html)** · Download the HTML and open it locally. On a 64-cell heat problem, the NumPy CPU and PyTorch MPS audits each recorded zero tolerance violations and a maximum absolute error of `8.45e-8` against the discrete solution. For a direct comparison using PyTorch on both devices, see the [three-grid study](validation/heat-audit.md#apple-silicon).
+[Command reference](docs/tools.md) · [Architecture of the six core commands](figures/software_architecture.svg) · [Validation](validation/heat-audit.md) · [References](docs/references.md)
 
-A passing audit covers one local process. Verify scientific fields with `hpc-validate` and test communication separately.
-
-### Six core commands
-
-![Inspect the environment, check the execution path and evaluate results using six commands](figures/software_architecture.svg)
-
-Select a command for usage and references, or a Python function for its source.
-
-| Command | Purpose | Python implementation |
-|---|---|---|
-| [`hpc-inspect`](docs/tools.md#hpc-inspect) | List software versions, scheduler hints and visible devices. | [`inspect_system()`](src/hpc_portability/runtime.py#L18) |
-| [`hpc-device`](docs/tools.md#hpc-device) | Select a visible device or reject an unavailable target. | [`select_device()`](src/hpc_portability/runtime.py#L58) |
-| [`hpc-backend`](docs/tools.md#hpc-backend) | Check PyTorch backend support without launching workers. | [`select_backend()`](src/hpc_portability/runtime.py#L88) |
-| [`hpc-preflight`](docs/tools.md#hpc-preflight) | Test a matrix product, file writes and free space. | [`preflight()`](src/hpc_portability/runtime.py#L99) |
-| [`hpc-validate`](docs/tools.md#hpc-validate) | Compare numerical fields against chosen tolerances. | [`compare()`](src/hpc_portability/metrics.py#L9) |
-| [`hpc-scaling`](docs/tools.md#hpc-scaling) | Estimate efficiency from median strong or weak scaling times. | [`scaling_table()`](src/hpc_portability/metrics.py#L70) |
-
-[Source code](src/hpc_portability/) · [Command reference](docs/tools.md) · [Tests](tests/) · [Validation](validation/heat-audit.md) · [References](docs/references.md)
-
-The same functions can be imported directly into a Python workflow.
+### Python API
 
 ```python
 import numpy as np
