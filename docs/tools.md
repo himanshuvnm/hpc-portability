@@ -1,6 +1,6 @@
 # Toolkit reference
 
-[Setup](../GETTING_STARTED.md) · [Source](../src/hpc_portability/) · [Tests](../tests/test_audit.py) · [CPU and MPS comparison](../validation/heat-audit.md)
+[Setup](../GETTING_STARTED.md) · [Source](../src/hpc_portability/) · [References](references.md) · [Tests](../tests/) · [CPU and MPS comparison](../validation/heat-audit.md)
 
 The package exposes six commands and six Python functions. Install from the repository root with `python -m pip install .`. NumPy is the core dependency. Install a suitable PyTorch build for accelerator discovery, backend checks or the optional heat comparison.
 
@@ -14,23 +14,25 @@ The package exposes six commands and six Python functions. Install from the repo
 
 Use `--help` on any command. A failed capacity check and a missing directory have different exit codes. The [heat verification script](../scripts/verify_heat.py) has its own reporting convention.
 
-## Inspect and select
+## hpc-inspect
 
 ```bash
 hpc-inspect
-hpc-device --device auto
-hpc-backend --device cpu
 ```
 
-| Python call | Returns |
-|---|---|
-| `inspect_system()` | OS, architecture, software versions, HIP build, MPS build flag, visible devices, backend names and scheduler hints |
-| `select_device(request="auto", *, local_rank=None, info=None)` | One device string or a ValueError |
-| `select_backend(device, *, info=None)` | One PyTorch backend name or a ValueError |
+`inspect_system()` reports the OS, architecture, software versions, HIP build, MPS build flag, visible devices, backend names and scheduler hints. Scheduler hints come from job environment variable names.
 
-An MPS build flag of null means PyTorch is absent. A true flag indicates build support. Look for `mps` in `devices` to check runtime availability. CPU visibility remains available with NumPy alone. Scheduler hints reflect job environment variable names.
+An MPS build flag of null means PyTorch is absent. A true flag indicates build support. Look for `mps` in `devices` to check runtime availability. CPU visibility remains available with NumPy alone.
 
-Auto selection tries CUDA, XPU, MPS and CPU in order. ROCm uses the CUDA interface. The CLI uses `--local-rank` as a visible ordinal for unindexed CUDA or XPU requests. It defaults to zero. Explicit indices take precedence. The caller supplies the mapping. See [device masking](05.md).
+**Further reading** · [PyTorch MPS build and availability](https://docs.pytorch.org/docs/stable/notes/mps.html)
+
+## hpc-device
+
+```bash
+hpc-device --device auto
+```
+
+`select_device(request="auto", *, local_rank=None, info=None)` returns a device string or raises `ValueError`. Auto selection tries CUDA, XPU, MPS and CPU in order. ROCm uses the CUDA interface. The CLI uses `--local-rank` as a visible ordinal for unindexed CUDA or XPU requests. It defaults to zero. Explicit indices take precedence. The caller supplies the mapping.
 
 ```python
 from hpc_portability import inspect_system, select_device
@@ -38,9 +40,19 @@ info = inspect_system()
 print(select_device("cpu", info=info))
 ```
 
-The backend policy considers Gloo for CPU, NCCL for CUDA and XCCL for XPU. It offers no MPS recommendation. The CPU backend command requires a Gloo-enabled PyTorch build. No workers are launched.
+**Further reading** · [PyTorch HIP semantics](https://docs.pytorch.org/docs/stable/notes/hip.html) · [Device visibility](05.md)
 
-## Preflight
+## hpc-backend
+
+```bash
+hpc-backend --device cpu
+```
+
+`select_backend(device, *, info=None)` returns a backend name or raises `ValueError`. The backend policy considers Gloo for CPU, NCCL for CUDA and XCCL for XPU. It offers no MPS recommendation. The CPU backend command requires a Gloo-enabled PyTorch build. No workers are launched.
+
+**Further reading** · [PyTorch distributed communication](https://docs.pytorch.org/docs/stable/distributed.html) · [Collective tests](14.md)
+
+## hpc-preflight
 
 ```bash
 hpc-preflight --device cpu --directory . --min-bytes 1048576
@@ -48,9 +60,11 @@ hpc-preflight --device cpu --directory . --min-bytes 1048576
 
 `preflight(request="auto", *, directory=".", min_bytes=0, distributed=False, local_rank=None)` writes a small temporary file, synchronizes it, removes it and reports available space. The directory must exist. The threshold is an integer count of bytes. Filesystem free space can exceed the user's remaining quota.
 
-The two-by-two matrix product uses NumPy on CPU and PyTorch on accelerators. Inspect `matmul`, `engine` and `capacity_ok` separately. Adding `--distributed` checks backend availability. The result explicitly records `collective_tested: false`. For a communication test see [chapter 14](14.md).
+The two-by-two matrix product uses NumPy on CPU and PyTorch on accelerators. Inspect `matmul`, `engine` and `capacity_ok` separately. Adding `--distributed` checks backend availability. The result explicitly records `collective_tested: false`.
 
-## Compare fields
+**Further reading** · [Python disk usage](https://docs.python.org/3/library/shutil.html#shutil.disk_usage) · [Storage and I/O](16.md)
+
+## hpc-validate
 
 ```bash
 hpc-validate reference.npy candidate.npy --atol 1e-6 --rtol 1e-5
@@ -69,14 +83,16 @@ assert r["worst_index"] == [1]
 
 | Result | Interpretation |
 |---|---|
-| `ok`, `mismatches` | All entries passed, and number outside the [mixed tolerance](03.md) |
+| `ok`, `mismatches` | All entries passed, and number outside the mixed tolerance |
 | `first_failed_index` | First failing zero-based position in C order, null when all entries pass |
 | `worst_index`, `max_abs` | First position attaining the maximum absolute difference, and its magnitude |
 | `rmse`, `relative_l2` | Root mean square error and error norm divided by reference norm. The latter is null for an all-zero reference. |
 
 A scalar index is an empty list. If either field contains NaN or infinity, the report returns false with counts, input dtypes, tolerances and shape. It omits difference statistics. For extreme magnitudes, rescale both fields and the absolute tolerance consistently if arithmetic exceeds float64 range.
 
-## Analyze scaling
+**Further reading** · [Mixed tolerances](03.md) · [NumPy allclose](https://numpy.org/doc/stable/reference/generated/numpy.allclose.html) · [Measured heat equation results](../validation/heat-audit.md)
+
+## hpc-scaling
 
 ```bash
 hpc-scaling benchmarks/strong.csv --mode strong
@@ -92,4 +108,6 @@ assert rows[0]["seconds"] == 60
 assert rows[1]["efficiency"] == 0.75
 ```
 
-The smallest worker count sets the baseline. Each row includes the median in `seconds`, range endpoints in `min_seconds` and `max_seconds`, and the number of trials in `repeats`. The range describes observed variation. One observation cannot establish repeatability. Only strong scaling reports speedup. See [the formulas](19.md).
+The smallest worker count sets the baseline. Each row includes the median in `seconds`, range endpoints in `min_seconds` and `max_seconds`, and the number of trials in `repeats`. The range describes observed variation. One observation cannot establish repeatability. Only strong scaling reports speedup.
+
+**Further reading** · [Efficiency formulas](19.md) · [Cornell CAC scalability notes](https://www.cac.cornell.edu/education/training/stampedejan2015/scalability.pdf) · [Synthetic timing data](../benchmarks/README.md)

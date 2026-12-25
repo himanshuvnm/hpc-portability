@@ -39,16 +39,20 @@ Look for `"ok": true`, then inspect `max_abs` and `worst_index`. The tolerances 
 
 ![Inspect the environment, check the execution path and evaluate results using six commands](figures/software_architecture.svg)
 
-| Command | What it establishes |
-|---|---|
-| [`hpc-inspect`](src/hpc_portability/runtime.py) | Reports Python, NumPy, optional PyTorch, scheduler hints and devices visible to this process. |
-| [`hpc-device`](src/hpc_portability/runtime.py) | Selects a visible device. An explicit unavailable target produces an error. |
-| [`hpc-backend`](src/hpc_portability/runtime.py) | Checks for a compatible communication backend in the installed PyTorch build. |
-| [`hpc-preflight`](src/hpc_portability/runtime.py) | Runs a local matrix product, tests a temporary file write and checks free space. |
-| [`hpc-validate`](src/hpc_portability/metrics.py) | Compares real floating-point arrays of equal shape and reports mismatches and error norms. |
-| [`hpc-scaling`](src/hpc_portability/metrics.py) | Groups repeated timings by worker count and computes efficiency from median times. |
+Select a command for usage and references, or a Python function for its source.
 
-The [command reference](docs/tools.md) documents arguments, JSON output and exit codes. The same operations are available from Python.
+| Command | Purpose | Python implementation |
+|---|---|---|
+| [`hpc-inspect`](docs/tools.md#hpc-inspect) | List software versions, scheduler hints and visible devices. | [`inspect_system()`](src/hpc_portability/runtime.py#L18) |
+| [`hpc-device`](docs/tools.md#hpc-device) | Select a visible device or reject an unavailable target. | [`select_device()`](src/hpc_portability/runtime.py#L58) |
+| [`hpc-backend`](docs/tools.md#hpc-backend) | Check PyTorch backend support without launching workers. | [`select_backend()`](src/hpc_portability/runtime.py#L88) |
+| [`hpc-preflight`](docs/tools.md#hpc-preflight) | Test a matrix product, file writes and free space. | [`preflight()`](src/hpc_portability/runtime.py#L99) |
+| [`hpc-validate`](docs/tools.md#hpc-validate) | Compare numerical fields against chosen tolerances. | [`compare()`](src/hpc_portability/metrics.py#L9) |
+| [`hpc-scaling`](docs/tools.md#hpc-scaling) | Estimate efficiency from median strong or weak scaling times. | [`scaling_table()`](src/hpc_portability/metrics.py#L70) |
+
+[Source code](src/hpc_portability/) · [Command reference](docs/tools.md) · [Tests](tests/) · [Validation](validation/heat-audit.md) · [References](docs/references.md)
+
+The same functions can be imported directly into a Python workflow.
 
 ```python
 import numpy as np
