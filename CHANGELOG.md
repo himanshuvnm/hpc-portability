@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.2.0
 
 - Added local audit snapshots, environment comparisons and offline HTML reports.
 - Expanded the handbook to 25 chapters and added a portability map and glossary.

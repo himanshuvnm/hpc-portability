@@ -308,7 +308,8 @@ When reporting results, cite the [software version](CITATION.cff) and include th
 @software{singh_hpc_portability,
   author  = {Singh, Himanshu},
   title   = {{HPC Portability}},
-  version = {0.1.0},
+  version = {0.2.0},
+  url     = {https://github.com/himanshuvnm/hpc-portability},
   year    = {2026}
 }
 ```
