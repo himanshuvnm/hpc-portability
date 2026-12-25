@@ -12,7 +12,9 @@ A small example shows why the distinction matters. On a 128-cell grid, NumPy and
 
 ## Quick start
 
-From a checkout on Linux or macOS, create an isolated environment and run the CPU example. It requires no accelerator, scheduler allocation or external dataset.
+Use Python 3.10 or newer on Linux or macOS. Check `python3 --version` first. If it reports 3.9 and you have Python 3.12 installed, use `python3.12 -m venv .venv` for the first command. Choose a fresh environment directory if an older environment already exists.
+
+Run the CPU example from the repository root. It requires no accelerator, scheduler allocation or external dataset.
 
 ```bash
 python3 -m venv .venv
