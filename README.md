@@ -148,11 +148,11 @@ Doubling the cell count reduces the continuous error by approximately four. Here
 <details>
 <summary><strong>How the validator decides whether two fields agree</strong></summary>
 
-For reference field $a$ and candidate $b$, the validator requires every corresponding pair to satisfy
+Let $a$ denote the reference field and $b$ the candidate field.
+Numerical agreement requires the following componentwise inequality
+to hold for every index $i$.
 
-$$
-|b_i-a_i| \leq \tau_{\text{abs}} + \tau_{\mathrm{rel}} |a_i|.
-$$
+$\displaystyle \qquad |b_i-a_i| \leq \tau_{\mathrm{abs}} + \tau_{\mathrm{rel}}\,|a_i|.$
 
 The absolute term controls the comparison near zero. Swapping the inputs changes the relative scale. The report also includes the relative error $\lVert b-a\rVert_2/\lVert a\rVert_2$ whenever the reference norm is positive. For an all-zero reference this entry is null.
 
@@ -187,9 +187,7 @@ For distributed training, record the global batch, accumulation steps and data-p
 
 Scaling compares resource counts. Performance portability compares efficiencies across a declared set of platforms. For positive efficiencies $e_i$ on all $m$ targets, the [Pennycook–Sewall–Lee metric](https://arxiv.org/abs/1611.07409) uses the harmonic mean
 
-$$
-P = \frac{m}{\sum_{i=1}^{m}1/e_i}.
-$$
+$\displaystyle \qquad P = \frac{m}{\displaystyle\sum_{i=1}^{m}\frac{1}{e_i}}.$
 
 The metric assigns zero when a required platform is unsupported. An unmeasured target leaves the evidence incomplete. Document each efficiency denominator and publish the individual values. The scaling command computes within-system efficiencies only.
 
